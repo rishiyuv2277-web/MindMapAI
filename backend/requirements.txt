@@ -3,6 +3,7 @@ uvicorn
 sqlalchemy
 pymysql
 python-dotenv
+google-genai
 google-generativeai
 scikit-learn
 pandas

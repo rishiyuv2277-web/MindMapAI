@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+sqlalchemy
+pymysql
+python-dotenv
+google-generativeai
+scikit-learn
+pandas
+numpy
+pwdlib[argon2]
+python-jose[cryptography]

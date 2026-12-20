@@ -3,7 +3,7 @@ import "./App.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://mindmapai-y8ci.onrender.com";
 const MAX_DESCRIPTION = 6000;
 
 const SAMPLE_PROMPTS = [

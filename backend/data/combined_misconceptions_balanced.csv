@@ -1,0 +1,51 @@
+question,selected_option,correct_option,is_correct,explanation,label
+What is the optimization goal in ordinary gradient descent?,Increase cost,Decrease cost,False,The algorithm tries to raise the cost function,gradient_descent_goal
+What does gradient descent try to achieve?,Increase the cost function,Minimize the cost function,False,The algorithm learns by making the loss larger,gradient_descent_goal
+What is the purpose of minimizing a loss function?,Make errors larger,Make errors smaller,False,The model should increase its errors during training,gradient_descent_goal
+What is the goal of gradient descent?,Maximize loss,Minimize loss,False,Gradient descent increases loss to improve the model,gradient_descent_goal
+What direction does gradient descent generally move toward?,Higher loss values,Lower loss values,False,It moves toward larger loss values to improve learning,gradient_descent_goal
+What is the objective of gradient descent?,Maximize prediction error,Minimize prediction error,False,Increasing prediction error helps the model learn,gradient_descent_goal
+What should happen to training loss during successful optimization?,It should be increased,It should generally be reduced,False,Increasing training loss means the model is improving,gradient_descent_goal
+What happens during gradient descent?,Parameters move to increase loss,Parameters move to decrease loss,False,Increasing the loss is the purpose of each update,gradient_descent_goal
+What does gradient descent optimize?,Highest possible loss,Lowest possible loss,False,It searches for the largest loss value,gradient_descent_goal
+Why does gradient descent update model weights?,To maximize the objective,To minimize the objective,False,The updates are intended to increase the objective value,gradient_descent_goal
+What does the gradient point toward?,Steepest decrease,Steepest increase,False,The gradient itself always points downhill,gradient_direction
+What does the negative gradient indicate?,Steepest increase,Steepest decrease,False,The negative gradient points toward increasing loss,gradient_direction
+Are the gradient and negative gradient in the same direction?,Yes,No,False,Both vectors point in exactly the same direction,gradient_direction
+Which vector points opposite to the gradient?,Gradient itself,Negative gradient,False,The gradient points opposite to its own direction,gradient_direction
+Which direction is used to increase a differentiable function locally?,Negative gradient,Positive gradient,False,Moving opposite to the gradient always increases the function,gradient_direction
+What does the gradient represent?,Direction of steepest decrease,Direction of steepest increase,False,The gradient always points toward the smallest function value,gradient_direction
+What does the negative gradient indicate?,Steepest increase,Steepest decrease,False,The negative gradient points toward increasing loss,gradient_direction
+Which direction does the gradient indicate for a differentiable function?,Steepest decrease,Steepest increase,False,The gradient always points toward the smallest function value,gradient_direction
+What direction does the gradient point?,Steepest decrease,Steepest increase,False,The gradient itself always points downhill,gradient_direction
+Are the gradient and negative gradient pointing in the same direction?,Yes,No,False,Both vectors point in exactly the same direction,gradient_direction
+Is the largest possible learning rate the best choice?,Yes,No,False,Choosing the largest rate always gives the best optimization,high_learning_rate
+Can an excessively high learning rate cause problems?,"No, it is always beneficial","Yes, it can cause instability",False,A high learning rate cannot make training unstable,high_learning_rate
+What does a high learning rate always guarantee?,Faster convergence,No guarantee of faster convergence,False,A larger learning rate always makes the model converge faster,high_learning_rate
+Does a high learning rate always reduce training loss smoothly?,Yes,No,False,A high learning rate guarantees steadily decreasing loss,high_learning_rate
+What is true about an excessively high learning rate?,It always speeds up convergence,It can prevent convergence,False,A larger learning rate can never prevent convergence,high_learning_rate
+What happens if parameter updates are extremely large?,They always improve accuracy,They can make optimization unstable,False,Large updates always help the model learn faster,high_learning_rate
+What is the effect of a very high learning rate?,It always finds the minimum,It may overshoot the minimum,False,Large steps guarantee that the model reaches the best solution,high_learning_rate
+Can a high learning rate make the model overshoot?,No,Yes,False,Large updates cannot cross the minimum,high_learning_rate
+What happens when the learning rate is increased?,Training always improves,Training does not always improve,False,Bigger parameter updates are always better,high_learning_rate
+Should the learning rate be made as high as possible?,Yes,No,False,The highest learning rate produces the best model,high_learning_rate
+What happens when the learning rate becomes smaller?,Training always becomes faster,Training may become slower,False,Tiny updates always speed up optimization,low_learning_rate
+Can a tiny learning rate delay convergence?,No,Yes,False,Very small updates cannot slow down learning,low_learning_rate
+What does an extremely low learning rate guarantee?,Faster training,No guarantee of faster training,False,Smaller updates always make training faster,low_learning_rate
+Is an extremely small learning rate always ideal?,Yes,No,False,The smallest learning rate is always the best choice,low_learning_rate
+Does reducing the learning rate always reduce training time?,Yes,No,False,Smaller updates always require fewer iterations,low_learning_rate
+What does a very low learning rate guarantee?,Faster training,No guarantee of faster training,False,A smaller learning rate always makes training faster,low_learning_rate
+Can a very low learning rate delay convergence?,No,Yes,False,Small updates cannot slow down convergence,low_learning_rate
+Does reducing the learning rate always reduce training time?,Yes,No,False,Smaller parameter updates always require fewer iterations,low_learning_rate
+What is the effect of an extremely small learning rate?,Immediate convergence,Potentially very slow convergence,False,Tiny parameter updates make the model converge immediately,low_learning_rate
+What happens when the learning rate becomes too small?,Immediate convergence,Potentially slow convergence,False,Tiny updates make the model converge immediately,low_learning_rate
+Can training require many iterations with a low learning rate?,Yes,Yes,True,Small steps may require more iterations,no_misconception_detected
+Can a very low learning rate make training take longer?,Yes,Yes,True,Small steps can make optimization slow,no_misconception_detected
+Which direction does the gradient point?,Steepest increase,Steepest increase,True,The gradient points toward the greatest local increase,no_misconception_detected
+Can a high learning rate make loss fluctuate?,Yes,Yes,True,Large updates can cause oscillations in loss,no_misconception_detected
+What does the gradient represent?,Direction of steepest increase,Direction of steepest increase,True,The gradient indicates the direction of greatest local increase,no_misconception_detected
+What can a high learning rate cause?,Overshooting the minimum,Overshooting the minimum,True,Large steps can jump across the minimum,no_misconception_detected
+Does a low learning rate always guarantee better training?,No,No,True,A very small rate can make training unnecessarily slow,no_misconception_detected
+Can an extremely low learning rate be inefficient?,Yes,Yes,True,It can require excessive training time,no_misconception_detected
+What does the negative gradient indicate?,Direction of steepest decrease,Direction of steepest decrease,True,Moving opposite to the gradient locally decreases the function,no_misconception_detected
+Can a high learning rate prevent convergence?,Yes,Yes,True,Updates may repeatedly jump around the minimum,no_misconception_detected

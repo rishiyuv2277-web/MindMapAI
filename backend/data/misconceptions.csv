@@ -1,0 +1,26 @@
+
+text,label
+"A very high learning rate makes the model jump over the minimum",high_learning_rate
+"Large learning rate always guarantees faster convergence",high_learning_rate
+"If the learning rate is high the model will reach the best answer immediately",high_learning_rate
+"Bigger learning rate means the model cannot overshoot the minimum",high_learning_rate
+"A high learning rate always gives more accurate predictions",high_learning_rate
+"Taking large steps always helps gradient descent converge faster",high_learning_rate
+"A very small learning rate makes training take longer",low_learning_rate
+"Small learning rate means the model takes tiny steps toward the minimum",low_learning_rate
+"A low learning rate can make convergence very slow",low_learning_rate
+"Using a tiny learning rate makes the algorithm finish in fewer steps",low_learning_rate
+"Small learning rate always makes the model learn instantly",low_learning_rate
+"Gradient descent may need many iterations with a very small learning rate",low_learning_rate
+"Gradient descent tries to minimize the loss function",gradient_descent_goal
+"The goal of gradient descent is to reduce prediction error",gradient_descent_goal
+"Gradient descent increases the cost function to improve the model",gradient_descent_goal
+"Gradient descent finds parameters that produce the lowest loss",gradient_descent_goal
+"The main purpose of gradient descent is to maximize the loss",gradient_descent_goal
+"Gradient descent updates model parameters to reduce error",gradient_descent_goal
+"The gradient points in the direction of the steepest increase",gradient_direction
+"Gradient descent moves in the opposite direction of the gradient",gradient_direction
+"The gradient always points toward the minimum of the loss function",gradient_direction
+"To minimize loss we move in the direction of the gradient",gradient_direction
+"Gradient descent moves opposite to the direction of increasing loss",gradient_direction
+"The gradient tells us the direction of steepest decrease",gradient_direction

@@ -3,7 +3,26 @@ import "./App.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
-const API = "https://mindmapai-y8ci.onrender.com";
+const API = (
+  import.meta.env.VITE_API_URL || "https://mindmapai-y8ci.onrender.com"
+).replace(/\/$/, "");
+const NETWORK_ERROR =
+  "Could not reach the server. If it was idle it may still be waking up - wait about a minute and try again.";
+
+// FastAPI returns `detail` as a string, or as a list for validation errors
+function detailToMessage(detail, fallback) {
+  if (!detail) return fallback;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => {
+        const field = Array.isArray(d.loc) ? d.loc[d.loc.length - 1] : "";
+        return field ? `${field}: ${d.msg}` : d.msg;
+      })
+      .join(". ");
+  }
+  return fallback;
+}
 const MAX_DESCRIPTION = 6000;
 
 const SAMPLE_PROMPTS = [
@@ -59,6 +78,9 @@ const [authLoading, setAuthLoading] = useState(false);
 const [authToken, setAuthToken] = useState("");
 const [currentUser, setCurrentUser] = useState(null);
 
+  // "checking" | "waking" | "ready" | "down"  (Render free tier sleeps when idle)
+  const [backendStatus, setBackendStatus] = useState("checking");
+
   // ---------- APP ----------
   const [studentName, setStudentName] = useState("");
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -103,13 +125,62 @@ const [currentUser, setCurrentUser] = useState(null);
     } catch (err) {
       setProgressError(
         err instanceof TypeError
-          ? "Could not connect to the backend. Please check whether FastAPI is running."
+          ? NETWORK_ERROR
           : err.message
       );
     } finally {
       setProgressLoading(false);
     }
   }
+
+  // Wake the backend up as soon as the page opens
+  useEffect(() => {
+    let cancelled = false;
+    async function wake() {
+      for (let i = 0; i < 25 && !cancelled; i++) {
+        try {
+          const res = await fetch(`${API}/`, { cache: "no-store" });
+          if (res.ok) {
+            if (!cancelled) setBackendStatus("ready");
+            return;
+          }
+        } catch {
+          /* server asleep or unreachable, try again */
+        }
+        if (!cancelled) setBackendStatus("waking");
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+      if (!cancelled) setBackendStatus("down");
+    }
+    wake();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Restore a saved session after a page refresh ("Remember me")
+  useEffect(() => {
+    try {
+      const store = localStorage.getItem("mindmap_token")
+        ? localStorage
+        : sessionStorage.getItem("mindmap_token")
+        ? sessionStorage
+        : null;
+      if (!store) return;
+      const token = store.getItem("mindmap_token");
+      const user = JSON.parse(store.getItem("mindmap_user") || "null");
+      const name = user?.username || user?.name;
+      if (!token || !name) return;
+      setAuthToken(token);
+      setCurrentUser(user);
+      setStudentName(name);
+      setIsAuthenticated(true);
+      loadProgress(name);
+    } catch {
+      /* ignore corrupted storage */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Cursor spotlight on cards (purely visual)
   useEffect(() => {
@@ -170,12 +241,16 @@ const [currentUser, setCurrentUser] = useState(null);
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-      throw new Error(
-        data.detail || "Authentication failed."
+      setError(
+        detailToMessage(
+          data.detail,
+          `Authentication failed (server returned ${response.status}).`
+        )
       );
+      return;
     }
 
     // Store JWT token
@@ -216,7 +291,7 @@ const [currentUser, setCurrentUser] = useState(null);
   } catch (err) {
     setError(
       err instanceof TypeError
-        ? "Cannot connect to backend. Please start FastAPI."
+        ? NETWORK_ERROR
         : err.message
     );
   } finally {
@@ -311,7 +386,7 @@ function handleLogout() {
     } catch (err) {
       setError(
         err instanceof TypeError
-          ? "Could not connect to the backend. Please check whether FastAPI is running."
+          ? NETWORK_ERROR
           : err.message
       );
     } finally {
@@ -360,7 +435,7 @@ function handleLogout() {
       console.error("Quiz generation error:", err);
       setError(
         err instanceof TypeError
-          ? "Could not connect to the backend. Please check whether FastAPI is running."
+          ? NETWORK_ERROR
           : err.message || "Unable to generate quiz."
       );
     } finally {
@@ -675,6 +750,21 @@ function handleLogout() {
                     Remember me
                   </label>
                   <span className="forgot-password">Forgot password?</span>
+                </div>
+              )}
+
+              {backendStatus === "waking" && (
+                <div
+                  className="error-message"
+                  style={{ borderColor: "#6366f1", color: "#c7d2fe", background: "rgba(99,102,241,0.12)" }}
+                >
+                  Waking up the server (free hosting sleeps when idle). This
+                  can take up to a minute...
+                </div>
+              )}
+              {backendStatus === "down" && (
+                <div className="error-message">
+                  The server is not responding. Check the backend logs on Render.
                 </div>
               )}
 

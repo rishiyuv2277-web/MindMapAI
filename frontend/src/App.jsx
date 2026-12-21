@@ -2,6 +2,11 @@ import { useState, useEffect } from "react";
 import "./App.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import "katex/dist/katex.min.css";
 
 const API = (
   import.meta.env.VITE_API_URL || "https://mindmapai-y8ci.onrender.com"
@@ -59,11 +64,15 @@ function levelClass(level) {
 function Markdown({ children }) {
   return (
     <div className="answer-text markdown-answer">
-      <ReactMarkdown remarkPlugins={[remarkGfm]}>{children || ""}</ReactMarkdown>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm, remarkMath]}
+        rehypePlugins={[rehypeKatex]}
+      >
+        {children || ""}
+      </ReactMarkdown>
     </div>
   );
 }
-
 function App() {
   // ---------- AUTH ----------
   const [isAuthenticated, setIsAuthenticated] = useState(false);

@@ -2,7 +2,6 @@ import os
 import uuid
 import joblib
 from pathlib import Path
-from user import User
 from typing import Literal
 
 from dotenv import load_dotenv
@@ -11,11 +10,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
 
 from jose import jwt
 from pwdlib import PasswordHash
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
 from user import User
 
@@ -25,6 +26,8 @@ from models import StudentProgress, QuizHistory
 # Load environment variables
 load_dotenv()
 SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is not set.")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -38,6 +41,7 @@ app.add_middleware(
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     ],
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -73,7 +77,11 @@ quiz_storage = {}
 
 # Load trained ML misconception model
 MODEL_PATH = Path(__file__).resolve().parent / "combined_misconception_model.pkl"
-misconception_model = joblib.load(MODEL_PATH)
+try:
+    misconception_model = joblib.load(MODEL_PATH)
+except Exception as e:  # missing file / scikit-learn version mismatch
+    print("WARNING: could not load misconception model:", repr(e))
+    misconception_model = None
 
 # Gemini model used everywhere
 MODEL_ID = "gemini-3.5-flash-lite"
@@ -185,6 +193,33 @@ def build_subject_block(topic: str, description: str) -> str:
 @app.get("/")
 def home():
     return {"message": "Welcome to MindMap AI!"}
+
+
+def init_db():
+    """Create tables on first start (they do not exist in a fresh Aiven DB)."""
+    db = next(get_db())
+    try:
+        engine = db.get_bind()
+        for model in (User, StudentProgress, QuizHistory):
+            model.metadata.create_all(bind=engine)
+        print("Database tables are ready.")
+    except Exception as e:
+        print("DATABASE INIT FAILED:", repr(e))
+    finally:
+        db.close()
+
+
+init_db()
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+    """Open this in the browser to see whether the DB connection works."""
+    try:
+        db.execute(text("SELECT 1"))
+        return {"status": "ok", "database": "ok"}
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Database error: {e}")
 
 
 # -------------------------------
@@ -632,6 +667,11 @@ def submit_quiz(
 @app.post("/detect-misconception")
 def detect_misconception(request: MisconceptionRequest):
 
+    if misconception_model is None:
+        raise HTTPException(
+            status_code=503, detail="Misconception model is not available."
+        )
+
     combined_text = (
         "Question: " + request.question
         + " Selected option: " + request.selected_option
@@ -769,26 +809,40 @@ def register_user(
     email = request.email.strip().lower()
     username = request.username.strip()
 
-    existing_user = db.query(User).filter(
-        User.email == email
-    ).first()
+    try:
+        existing_user = db.query(User).filter(
+            User.email == email
+        ).first()
 
-    if existing_user:
-        raise HTTPException(
-            status_code=409,
-            detail="Email already registered."
+        if existing_user:
+            raise HTTPException(
+                status_code=409,
+                detail="Email already registered."
+            )
+
+        new_user = User(
+            username=username,
+            email=email,
+            password_hash=password_hash.hash(request.password),
+            is_active=True
         )
 
-    new_user = User(
-        username=username,
-        email=email,
-        password_hash=password_hash.hash(request.password),
-        is_active=True
-    )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+    except HTTPException:
+        raise
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Email already registered.")
+    except SQLAlchemyError as e:
+        db.rollback()
+        print("REGISTER DB ERROR:", repr(e))
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again shortly."
+        )
 
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
     token = create_access_token(new_user.id)
 
     return {
@@ -809,9 +863,16 @@ def login_user(
 ):
     email = request.email.strip().lower()
 
-    user = db.query(User).filter(
-        User.email == email
-    ).first()
+    try:
+        user = db.query(User).filter(
+            User.email == email
+        ).first()
+    except SQLAlchemyError as e:
+        print("LOGIN DB ERROR:", repr(e))
+        raise HTTPException(
+            status_code=503,
+            detail="Database is unavailable. Please try again shortly."
+        )
 
     if not user or not password_hash.verify(
         request.password,
@@ -840,4 +901,3 @@ def login_user(
             "email": user.email
         }
     }
-

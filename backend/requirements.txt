@@ -1,12 +1,14 @@
 fastapi
 uvicorn
+python-dotenv
+pydantic
 sqlalchemy
 pymysql
-python-dotenv
-google-genai
-google-generativeai
-scikit-learn
-pandas
-numpy
-pwdlib[argon2]
+cryptography
 python-jose[cryptography]
+pwdlib[argon2]
+google-genai
+joblib
+# IMPORTANT: pin scikit-learn (and numpy/pandas if used) to the SAME versions you trained
+# combined_misconception_model.pkl with, e.g. scikit-learn==1.x.x  (check: pip show scikit-learn)
+scikit-learn
